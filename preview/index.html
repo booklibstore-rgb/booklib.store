@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache">
-<script>(function(){var V="20261127b";if(!new RegExp("[?&]v="+V).test(location.search)){var q=location.search.replace(/[?&]v=[^&]*/g,"").replace(/^&/,"?");location.replace(location.pathname+(q?q+"&":"?")+"v="+V+location.hash)}})()</script>
+<script>(function(){var V="20261127c";if(!new RegExp("[?&]v="+V).test(location.search)){var q=location.search.replace(/[?&]v=[^&]*/g,"").replace(/^&/,"?");location.replace(location.pathname+(q?q+"&":"?")+"v="+V+location.hash)}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Booklib - متجر كتب PDF</title>
 <meta name="description" content="Booklib متجر لشراء الكتب الرقمية بصيغة PDF. الدفع عبر أورانج كاش واستلام الكتاب على إيميلك.">
@@ -369,7 +369,7 @@ window.toggleFavOnly=()=>{favOnly=!favOnly;$("ffav").classList.toggle("green",fa
 const pagesTxt=n=>lang==="ar"?Number(n).toLocaleString("ar-EG")+" صفحة":n+" pages";
 function cardHtml(b){
   const id=esc(b.id),soon=!!b.comingSoon,old=b.oldPrice>b.price?`<s class="old">${esc(b.oldPrice)}</s>`:"";
-  return `<div class="card"><div class="cover" style="${b.cover?`background-image:url('${esc(b.cover)}')`:""}">${b.cover?"":"📘"}<button class="fav" onclick="toggleFav('${id}')" aria-label="fav">${favs.has(b.id)?"♥":"♡"}</button>${b.bundle?`<span class="tag">${t("bundle")}</span>`:""}</div><div class="b"><h3>${esc(b.title)}</h3><div class="a">${esc(b.author)}${b.genre?" · "+esc(b.genre):""}</div>${b.pages>0?`<div class="d pgs">📄 ${pagesTxt(b.pages)}</div>`:""}${b.bundle?`<div class="d">${t("includes")}: ${esc(b.bundle)}</div>`:""}<div class="d">${esc(b.desc)}</div>${soon?`<div class="cd" data-at="${esc(b.releaseAt||"")}"></div>`:`<div class="price">${esc(b.price)} ${t("cur")}${old}</div>`}<div class="cardbtns">${soon?"":`<button class="btn green" onclick="buy('${id}')">${t("buy")}</button>`}${b.sample?`<button class="btn light" onclick="openSample('${id}')">${t("sample")}</button>`:""}${b.quote?`<button class="btn light" onclick="openQuote('${id}')">${t("quote")}</button>`:""}<button class="btn light" onclick="openList('${id}')">${t("ls_add")}</button><button class="btn light" onclick="openReviews('${id}')">${t("reviews")}</button><button class="btn light" onclick="shareBook('${id}')">${t("share")}</button></div></div></div>`;
+  return `<div class="card"><div class="cover" style="${b.cover?`background-image:url('${esc(b.cover)}')`:""}">${b.cover?"":"📘"}<button class="fav" onclick="toggleFav('${id}')" aria-label="fav">${favs.has(b.id)?"♥":"♡"}</button>${b.bundle?`<span class="tag">${t("bundle")}</span>`:""}</div><div class="b"><h3>${esc(b.title)}</h3><div class="a">${[b.author,b.genre].filter(Boolean).map(esc).join(" · ")}</div>${b.pages>0?`<div class="d pgs">📄 ${pagesTxt(b.pages)}</div>`:""}${b.bundle?`<div class="d">${t("includes")}: ${esc(b.bundle)}</div>`:""}<div class="d">${esc(b.desc)}</div>${soon?`<div class="cd" data-at="${esc(b.releaseAt||"")}"></div>`:`<div class="price">${esc(b.price)} ${t("cur")}${old}</div>`}<div class="cardbtns">${soon?"":`<button class="btn green" onclick="buy('${id}')">${t("buy")}</button>`}${b.sample?`<button class="btn light" onclick="openSample('${id}')">${t("sample")}</button>`:""}${b.quote?`<button class="btn light" onclick="openQuote('${id}')">${t("quote")}</button>`:""}<button class="btn light" onclick="openList('${id}')">${t("ls_add")}</button><button class="btn light" onclick="openReviews('${id}')">${t("reviews")}</button><button class="btn light" onclick="shareBook('${id}')">${t("share")}</button></div></div></div>`;
 }
 const strip=(title,list)=>list.length?`<div class="strip"><h2 class="t">${title}</h2><div class="grid">${list.map(cardHtml).join("")}</div></div>`:"";
 function renderBooks(){
@@ -524,7 +524,7 @@ onAuthStateChanged(auth,async u=>{
   me=u;loadLists();isOwner=!!u&&u.email===OWNER&&u.emailVerified;
   renderBar();
   if(u){try{const sn=await getDocs(query(collection(db,"orders"),where("uid","==",u.uid)));const n=sn.docs.filter(d=>["paid","delivered"].includes(d.data().status)).length;const b=document.querySelector(".myordersBtn");if(b&&n)b.innerHTML+=' <span style="background:#fff;color:#059669;border-radius:99px;padding:0 .45rem;font-size:.8rem">'+n+'</span>'}catch(e){}}
-  if(isOwner){$("ownerEmail").textContent=u.email;openOwner()}
+  if(isOwner){$("ownerEmail").textContent=u.email}
 });
 function renderBar(){
   const u=me;if(!u){renderSignIn();return}

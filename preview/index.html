@@ -550,7 +550,7 @@ $("pdfIn").addEventListener("change",async e=>{
     await setDoc(doc(db,"files",id+"_meta"),{parts:n,name:f.name,size:f.size});
     await updateDoc(doc(db,"books",id),{hasPdf:true});
     await loadBooks();listBooks();toast("تم رفع الملف ("+Math.round(f.size/1024)+" KB)");
-  }catch(err){toast("فشل الرفع")}
+  }catch(err){console.error(err);toast("فشل الرفع: "+(err.code||err.message))}
 });
 async function loadStats(){
   const p=$("p-stats");p.innerHTML="جاري التحميل...";

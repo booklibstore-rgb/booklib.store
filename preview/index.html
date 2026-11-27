@@ -252,6 +252,8 @@ body.dark .sharebox a,body.dark .sharebox button{background:#334155;color:#e2e8f
     <label>عينة مجانية من الكتاب (نص فصل أو مقدمة، اختياري)</label><textarea id="bSample" maxlength="8000" style="min-height:140px"></textarea>
     <label>صورة الغلاف (تتصغر تلقائيًا)</label><input id="bCover" type="file" accept="image/*">
     <div id="bCoverPrev" style="margin:.5rem 0"></div>
+    <label>ملف الكتاب PDF (مخفي عن الكل، يظهر للمشتري فقط بعد ما تقبلي طلبه)</label><input id="bPdf" type="file" accept="application/pdf,.pdf">
+    <div id="bPdfNote" class="note" style="margin:.5rem 0"></div>
     <button class="btn green" onclick="saveBook()">حفظ الكتاب</button>
     <button class="btn light" onclick="resetForm()">مسح</button>
     <p class="warn" style="margin-top:.8rem">ملف الـ PDF لا يُرفع على الموقع. يُرسل للمشتري على إيميله بعد التأكد من الدفع.</p>
@@ -536,21 +538,24 @@ window.openMy=async()=>{
 };
 let pdfFor=null;
 window.pickPdf=id=>{pdfFor=id;$("pdfIn").value="";$("pdfIn").click()};
-$("pdfIn").addEventListener("change",async e=>{
-  const f=e.target.files[0];if(!f||!pdfFor)return;
-    if(f.size>20*1024*1024){toast("الملف أكبر من 20 ميجا");return}
-  const id=pdfFor;toast("جاري الرفع... لا تغلق الصفحة");
+async function uploadPdf(id,f){
+  if(f.size>20*1024*1024){toast("الملف أكبر من 20 ميجا");return false}
+  toast("جاري رفع الـ PDF... لا تغلق الصفحة");
   try{
     const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});
-    if(b64.slice(0,5)!=="JVBER"){toast("اختر ملف PDF");return}
+    if(b64.slice(0,5)!=="JVBER"){toast("اختر ملف PDF");return false}
     const old=await getDoc(doc(db,"files",id+"_meta"));const oldN=old.exists()?old.data().parts:0;
     const CH=700000,n=Math.ceil(b64.length/CH);
     for(let i=0;i<n;i++)await setDoc(doc(db,"files",id+"_"+i),{data:b64.slice(i*CH,(i+1)*CH)});
     for(let i=n;i<oldN;i++)await deleteDoc(doc(db,"files",id+"_"+i));
     await setDoc(doc(db,"files",id+"_meta"),{parts:n,name:f.name,size:f.size});
     await updateDoc(doc(db,"books",id),{hasPdf:true});
-    await loadBooks();listBooks();toast("تم رفع الملف ("+Math.round(f.size/1024)+" KB)");
-  }catch(err){console.error(err);toast("فشل الرفع: "+(err.code||err.message))}
+    toast("تم رفع الملف ("+Math.round(f.size/1024)+" KB)");return true;
+  }catch(err){console.error(err);toast("فشل الرفع: "+(err.code||err.message));return false}
+}
+$("pdfIn").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f||!pdfFor)return;
+  if(await uploadPdf(pdfFor,f)){await loadBooks();listBooks()}
 });
 async function loadStats(){
   const p=$("p-stats");p.innerHTML="جاري التحميل...";
@@ -595,9 +600,9 @@ function listBooks(){
   const p=$("p-books");
   p.innerHTML=books.length?books.map(b=>`<div class="row"><div><b>${esc(b.title)}</b> · ${esc(b.price)} جنيه<small>${esc(b.author)}</small></div><div><button class="btn light sm" onclick="pickPdf('${esc(b.id)}')">${b.hasPdf?"PDF ✓ استبدال":"رفع PDF"}</button> <button class="btn light sm" onclick="editBook('${esc(b.id)}')">تعديل</button> <button class="btn red sm" onclick="delBook('${esc(b.id)}')">حذف</button></div></div>`).join(""):'<div class="empty">لا توجد كتب.</div>';
 }
-window.editBook=id=>{const b=books.find(x=>x.id===id);if(!b)return;$("bId").value=id;$("bTitle").value=b.title;$("bAuthor").value=b.author||"";$("bDesc").value=b.desc||"";$("bPrice").value=b.price;$("bSample").value=b.sample||"";$("bGenre").value=b.genre||"";$("bQuote").value=b.quote||"";$("bBundle").value=b.bundle||"";$("bOld").value=b.oldPrice||"";$("bSoon").checked=!!b.comingSoon;$("bRel").value=b.releaseAt||"";coverData=b.cover||"";$("bCoverPrev").innerHTML=coverData?`<img src="${coverData}" style="height:90px;border-radius:6px">`:"";tab("add")};
+window.editBook=id=>{const b=books.find(x=>x.id===id);if(!b)return;$("bId").value=id;$("bTitle").value=b.title;$("bAuthor").value=b.author||"";$("bDesc").value=b.desc||"";$("bPrice").value=b.price;$("bSample").value=b.sample||"";$("bGenre").value=b.genre||"";$("bQuote").value=b.quote||"";$("bBundle").value=b.bundle||"";$("bOld").value=b.oldPrice||"";$("bSoon").checked=!!b.comingSoon;$("bRel").value=b.releaseAt||"";coverData=b.cover||"";$("bPdf").value="";$("bPdfNote").textContent=b.hasPdf?"فيه PDF مرفوع. اختاري ملف جديد لو عايزة تستبدليه.":"";$("bCoverPrev").innerHTML=coverData?`<img src="${coverData}" style="height:90px;border-radius:6px">`:"";tab("add")};
 window.delBook=async id=>{if(!confirm("حذف الكتاب؟"))return;try{const m=await getDoc(doc(db,"files",id+"_meta"));if(m.exists()){for(let i=0;i<m.data().parts;i++)await deleteDoc(doc(db,"files",id+"_"+i));await deleteDoc(doc(db,"files",id+"_meta"))}}catch(e){}await deleteDoc(doc(db,"books",id));await loadBooks();listBooks()};
-window.resetForm=()=>{for(const i of["bId","bTitle","bAuthor","bDesc","bSample","bGenre","bQuote","bBundle","bOld","bRel"])$(i).value="";$("bPrice").value=50;$("bSoon").checked=false;coverData="";$("bCoverPrev").innerHTML="";$("bCover").value=""};
+window.resetForm=()=>{for(const i of["bId","bTitle","bAuthor","bDesc","bSample","bGenre","bQuote","bBundle","bOld","bRel"])$(i).value="";$("bPrice").value=50;$("bSoon").checked=false;$("bPdf").value="";$("bPdfNote").textContent="";coverData="";$("bCoverPrev").innerHTML="";$("bCover").value=""};
 $("bCover").addEventListener("change",e=>{
   const f=e.target.files[0];if(!f)return;
   const img=new Image();img.onload=()=>{const w=420,h=Math.round(img.height*w/img.width),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);coverData=c.toDataURL("image/jpeg",.8);$("bCoverPrev").innerHTML=`<img src="${coverData}" style="height:90px;border-radius:6px">`};
@@ -607,9 +612,12 @@ window.saveBook=async()=>{
   const title=$("bTitle").value.trim(),price=Number($("bPrice").value);
   if(!title||!(price>=0)){toast("اكتب اسم الكتاب والسعر");return}
   const data={title,author:$("bAuthor").value.trim(),desc:$("bDesc").value.trim(),sample:$("bSample").value.trim(),genre:$("bGenre").value.trim(),quote:$("bQuote").value.trim(),bundle:$("bBundle").value.trim(),oldPrice:Number($("bOld").value)||0,comingSoon:$("bSoon").checked,releaseAt:$("bRel").value,price,cover:coverData};
-  const id=$("bId").value;
-  if(id)await setDoc(doc(db,"books",id),data,{merge:true});else await addDoc(collection(db,"books"),{...data,createdAt:serverTimestamp()});
-  resetForm();await loadBooks();toast("تم الحفظ");tab("books");
+  const id=$("bId").value,pf=$("bPdf").files[0];
+  if(pf&&pf.size>20*1024*1024){toast("ملف الـ PDF أكبر من 20 ميجا");return}
+  let bid=id;
+  if(id)await setDoc(doc(db,"books",id),data,{merge:true});else bid=(await addDoc(collection(db,"books"),{...data,createdAt:serverTimestamp()})).id;
+  let pdfOk=true;if(pf)pdfOk=await uploadPdf(bid,pf);
+  resetForm();await loadBooks();if(pdfOk)toast("تم الحفظ"+(pf?" ورفع الـ PDF":""));tab("books");
 };
 window.saveSettings=async()=>{
   const v=$("sOrange").value.trim();if(!/^\d{11}$/.test(v)){toast("الرقم لازم يكون 11 رقم");return}

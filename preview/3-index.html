@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Booklib - متجر كتب PDF عربية</title>
+<meta name="description" content="Booklib متجر عربي لشراء الكتب الرقمية بصيغة PDF. الدفع عبر أورانج كاش واستلام الكتاب على إيميلك.">
+<meta property="og:title" content="Booklib - متجر الكتب الرقمية">
+<meta property="og:description" content="كتب عربية بصيغة PDF. اشترِ عبر أورانج كاش واستلم كتابك على إيميلك.">
+<style>
+:root{--primary:#0f172a;--primary-dark:#1e293b;--accent:#059669;--bg:#f8fafc;--text:#1e293b;--card:#fff;--border:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.6;padding-bottom:40px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 1.5rem;max-width:1100px;margin:0 auto;gap:.5rem}
+.logo{font-size:1.75rem;font-weight:bold;color:var(--primary)}
+button{cursor:pointer;border:none;font-size:1rem}
+.btn{background:var(--primary);color:#fff;padding:.6rem 1.2rem;border-radius:8px;font-weight:600}
+.btn:hover{background:var(--primary-dark)}
+.btn.green{background:var(--accent)}
+.btn.red{background:#dc2626}
+.btn.light{background:#e2e8f0;color:var(--text)}
+.btn.sm{padding:.3rem .8rem;font-size:.85rem}
+.hero{text-align:center;padding:3rem 1.5rem 2rem;max-width:800px;margin:0 auto}
+.hero h1{font-size:2.3rem;color:var(--primary);margin:.8rem 0}
+.hero p{color:#475569}
+.badge{display:inline-block;background:#d1fae5;color:#065f46;padding:.3rem .9rem;border-radius:999px;font-size:.85rem}
+.container{max-width:1100px;margin:2rem auto;padding:0 1.5rem}
+h2.t{font-size:1.5rem;color:var(--primary);margin-bottom:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.2rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.cover{aspect-ratio:3/4;background:#e2e8f0 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:2.5rem}
+.card .b{padding:1rem;display:flex;flex-direction:column;gap:.4rem;flex:1}
+.card h3{font-size:1.05rem}
+.card .a{color:#64748b;font-size:.85rem}
+.card .d{color:#475569;font-size:.9rem;flex:1}
+.price{font-weight:bold;color:var(--accent);font-size:1.1rem}
+.empty{background:#fff;border:1px dashed var(--border);border-radius:12px;padding:2rem;text-align:center;color:#64748b}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.step{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.2rem}
+.step b{display:block;margin-bottom:.3rem;color:var(--primary)}
+.about{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.2rem;color:#475569}
+footer{max-width:1100px;margin:2rem auto 0;padding:1rem 1.5rem;color:#64748b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;border-top:1px solid var(--border)}
+footer a{color:#64748b;cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:flex-start;justify-content:center;overflow:auto;padding:1rem}
+.modal.on{display:flex}
+.box{background:#fff;border-radius:14px;padding:1.4rem;width:100%;max-width:640px;margin:2rem auto;position:relative}
+.box h3{margin-bottom:.8rem;color:var(--primary)}
+.x{position:absolute;top:.6rem;left:.8rem;background:none;font-size:1.6rem;color:#64748b}
+label{display:block;font-size:.9rem;margin:.7rem 0 .2rem;color:#334155}
+input,textarea,select{width:100%;padding:.6rem;border:1px solid var(--border);border-radius:8px;font-size:1rem}
+textarea{min-height:90px}
+.note{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:.8rem;margin:.8rem 0;font-size:.95rem}
+.warn{background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:.8rem;margin:.8rem 0;font-size:.9rem}
+.tabs{display:flex;gap:.4rem;margin:.8rem 0;flex-wrap:wrap}
+.tabs button{background:#f1f5f9;padding:.5rem .9rem;border-radius:8px;font-weight:600;color:#64748b}
+.tabs button.on{background:var(--primary);color:#fff}
+.row{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:10px;padding:.7rem;margin-bottom:.5rem;flex-wrap:wrap}
+.row small{color:#64748b;display:block}
+.pill{padding:.1rem .6rem;border-radius:999px;font-size:.8rem}
+.pill.pending{background:#fef3c7;color:#92400e}.pill.paid{background:#d1fae5;color:#065f46}.pill.delivered{background:#dbeafe;color:#1e40af}.pill.rejected{background:#fee2e2;color:#991b1b}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:.7rem 1.2rem;border-radius:10px;display:none;z-index:99}
+@media(max-width:600px){.hero h1{font-size:1.7rem}}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div class="logo">Booklib</div>
+  <div id="ownerBar"></div>
+</div>
+
+<section class="hero">
+  <span class="badge">متجر الكتب الرقمية · PDF</span>
+  <h1>مكتبتك الرقمية لتحميل الكتب وقراءتها</h1>
+  <p>كتب عربية بصيغة PDF. حوّل ثمن الكتاب عبر أورانج كاش واستلم نسختك على إيميلك.</p>
+</section>
+
+<div class="container" id="booksSection">
+  <h2 class="t">الكتب المتاحة</h2>
+  <div id="books" class="grid"></div>
+</div>
+
+<section class="container">
+  <h2 class="t" style="text-align:center">كيف تحصل على كتابك؟</h2>
+  <div class="steps">
+    <div class="step"><b>١. اختر الكتاب</b>اضغط «اشتري الآن» لعرض السعر ورقم التحويل.</div>
+    <div class="step"><b>٢. حوّل وأرسل طلبك</b>حوّل على أورانج كاش <span id="orangeStep" style="font-weight:bold">01275569816</span> ثم املأ بيانات الطلب، وابعت صورة التحويل على <span>booklib.store@gmail.com</span>.</div>
+    <div class="step"><b>٣. استلم كتابك</b>بعد التأكد من التحويل يصلك ملف الـ PDF على إيميلك خلال 24 ساعة.</div>
+  </div>
+</section>
+
+<section class="container">
+  <h2 class="t">نبذة عن Booklib</h2>
+  <div class="about">Booklib متجر عربي للكتب الرقمية بصيغة PDF. تختار الكتاب، تحوّل ثمنه عبر أورانج كاش، ونرسل لك الملف بعد مراجعة التحويل. لأي استفسار: booklib.store@gmail.com</div>
+</section>
+
+<footer>
+  <div>Booklib · متجر الكتب الرقمية</div>
+  <div>booklib.store@gmail.com</div>
+</footer>
+
+<!-- Buy modal -->
+<div class="modal" id="buyModal"><div class="box">
+  <button class="x" onclick="closeM('buyModal')">&times;</button>
+  <h3 id="buyTitle"></h3>
+  <div class="note">السعر: <b id="buyPrice"></b> جنيه<br>حوّل على أورانج كاش: <b id="orangeNum" dir="ltr"></b></div>
+  <label>الاسم</label><input id="oName" maxlength="90">
+  <label>رقم الموبايل</label><input id="oPhone" maxlength="25" inputmode="tel">
+  <label>الإيميل (هيوصلك عليه الكتاب)</label><input id="oEmail" type="email" maxlength="140">
+  <label>رقم عملية التحويل (أو آخر 4 أرقام من رقم المحوِّل)</label><input id="oTx" maxlength="90">
+  <div class="warn">بعد إرسال الطلب ابعت صورة التحويل على booklib.store@gmail.com عشان نراجعها أسرع.</div>
+  <button class="btn green" onclick="submitOrder()" style="width:100%">إرسال الطلب</button>
+  <div id="buyDone" class="note" style="display:none"></div>
+</div></div>
+
+<!-- Owner modal -->
+<div class="modal" id="ownerModal"><div class="box" style="max-width:820px">
+  <button class="x" onclick="closeM('ownerModal')">&times;</button>
+  <h3>لوحة المالك <small id="ownerEmail" style="font-weight:normal;color:#64748b"></small></h3>
+  <div class="tabs">
+    <button id="t-orders" class="on" onclick="tab('orders')">الطلبات</button>
+    <button id="t-books" onclick="tab('books')">الكتب</button>
+    <button id="t-add" onclick="tab('add')">إضافة كتاب</button>
+    <button id="t-settings" onclick="tab('settings')">الإعدادات</button>
+    <button class="btn light" onclick="ownerSignOut()" style="margin-right:auto">خروج</button>
+  </div>
+  <div id="p-orders"></div>
+  <div id="p-books" style="display:none"></div>
+  <div id="p-add" style="display:none">
+    <input type="hidden" id="bId">
+    <label>اسم الكتاب</label><input id="bTitle" maxlength="120">
+    <label>المؤلف</label><input id="bAuthor" maxlength="80">
+    <label>نبذة عن الكتاب</label><textarea id="bDesc" maxlength="1500"></textarea>
+    <label>السعر بالجنيه</label><input id="bPrice" type="number" min="0" value="50">
+    <label>صورة الغلاف (تتصغر تلقائيًا)</label><input id="bCover" type="file" accept="image/*">
+    <div id="bCoverPrev" style="margin:.5rem 0"></div>
+    <button class="btn green" onclick="saveBook()">حفظ الكتاب</button>
+    <button class="btn light" onclick="resetForm()">مسح</button>
+    <p class="warn" style="margin-top:.8rem">ملف الـ PDF لا يُرفع على الموقع. يُرسل للمشتري على إيميله بعد التأكد من الدفع.</p>
+  </div>
+  <div id="p-settings" style="display:none">
+    <label>رقم أورانج كاش</label><input id="sOrange" inputmode="tel" maxlength="20">
+    <button class="btn green" onclick="saveSettings()" style="margin-top:.8rem">حفظ</button>
+  </div>
+</div></div>
+<div id="toast"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithCredential,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc,updateDoc,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const OWNER="booklib.store@gmail.com";
+const app=initializeApp({apiKey:"AIzaSyBKK1QDxIF5yMfU_P_j2HZjUulckgyxb3M",authDomain:"booklib-store.firebaseapp.com",projectId:"booklib-store",storageBucket:"booklib-store.firebasestorage.app",messagingSenderId:"571303368834",appId:"1:571303368834:web:9b8498c2fd736335df3c9b"});
+const auth=getAuth(app),db=getFirestore(app);
+let books=[],orange="01275569816",isOwner=false,coverData="",buying=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=t=>{const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",3000)};
+window.closeM=id=>$(id).classList.remove("on");
+
+async function loadSettings(){
+  try{const s=await getDoc(doc(db,"settings","site"));if(s.exists()&&s.data().orange)orange=s.data().orange}catch(e){}
+  $("orangeStep").textContent=orange;
+}
+async function loadBooks(){
+  const box=$("books");
+  try{
+    const snap=await getDocs(query(collection(db,"books"),orderBy("createdAt","desc")));
+    books=snap.docs.map(d=>({id:d.id,...d.data()}));
+  }catch(e){books=[];box.innerHTML='<div class="empty">تعذر تحميل الكتب. حدّث الصفحة.</div>';return}
+  if(!books.length){box.innerHTML='<div class="empty" style="grid-column:1/-1">الكتب قريبًا.</div>';return}
+  box.innerHTML=books.map(b=>`<div class="card"><div class="cover" style="${b.cover?`background-image:url('${esc(b.cover)}')`:""}">${b.cover?"":"📘"}</div><div class="b"><h3>${esc(b.title)}</h3><div class="a">${esc(b.author)}</div><div class="d">${esc(b.desc)}</div><div class="price">${esc(b.price)} جنيه</div><button class="btn green" onclick="buy('${esc(b.id)}')">اشتري الآن</button></div></div>`).join("");
+}
+window.buy=id=>{
+  buying=books.find(b=>b.id===id);if(!buying)return;
+  $("buyTitle").textContent=buying.title;$("buyPrice").textContent=buying.price;$("orangeNum").textContent=orange;
+  $("buyDone").style.display="none";$("buyModal").classList.add("on");
+};
+window.submitOrder=async()=>{
+  const name=$("oName").value.trim(),phone=$("oPhone").value.trim(),email=$("oEmail").value.trim(),tx=$("oTx").value.trim();
+  if(!name||!phone||!/^\S+@\S+\.\S+$/.test(email)||!tx){toast("املأ كل البيانات بشكل صحيح");return}
+  try{
+    await addDoc(collection(db,"orders"),{bookId:buying.id,bookTitle:buying.title,price:Number(buying.price),name,phone,email,txId:tx,status:"pending",createdAt:serverTimestamp()});
+    const d=$("buyDone");d.style.display="block";d.textContent="وصل طلبك. ابعت صورة التحويل على booklib.store@gmail.com وهيوصلك الكتاب على إيميلك بعد مراجعة التحويل.";
+  }catch(e){toast("تعذر إرسال الطلب. حاول مرة أخرى")}
+};
+
+/* ---- owner ---- */
+const GCLIENT="571303368834-u3cj1eahvaninje43tj5ujuo5tj6i0ui.apps.googleusercontent.com";
+let gsiReady=false;
+function renderSignIn(){
+  $("ownerBar").innerHTML='<div id="gbtn"></div>';
+  if(!window.google||!google.accounts){setTimeout(renderSignIn,400);return}
+  if(!gsiReady){google.accounts.id.initialize({client_id:GCLIENT,auto_select:false,callback:async r=>{try{await signInWithCredential(auth,GoogleAuthProvider.credential(r.credential))}catch(e){toast("لم يتم تسجيل الدخول")}}});gsiReady=true}
+  google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"medium",text:"signin_with",locale:"ar"});
+}
+window.ownerSignOut=async()=>{await signOut(auth);closeM("ownerModal");try{google.accounts.id.disableAutoSelect()}catch(e){}};
+onAuthStateChanged(auth,async u=>{
+  isOwner=!!u&&u.email===OWNER&&u.emailVerified;
+  if(u&&!isOwner){await signOut(auth);toast("هذا الحساب ليس حساب المالك");return}
+  if(isOwner)$("ownerBar").innerHTML='<button class="btn sm" onclick="openOwner()">لوحة المالك</button>';else renderSignIn();
+  if(isOwner){$("ownerEmail").textContent=u.email;openOwner()}
+});
+window.openOwner=()=>{$("ownerModal").classList.add("on");$("sOrange").value=orange;tab("orders")};
+window.tab=n=>{
+  for(const k of["orders","books","add","settings"]){$("p-"+k).style.display=k===n?"":"none";$("t-"+k).classList.toggle("on",k===n)}
+  if(n==="orders")loadOrders();if(n==="books")listBooks();
+};
+const stLabel={pending:"بانتظار التأكد",paid:"تم الدفع",delivered:"تم التسليم",rejected:"مرفوض"};
+async function loadOrders(){
+  const p=$("p-orders");p.innerHTML="جاري التحميل...";
+  const snap=await getDocs(query(collection(db,"orders"),orderBy("createdAt","desc")));
+  if(snap.empty){p.innerHTML='<div class="empty">لا توجد طلبات.</div>';return}
+  p.innerHTML=snap.docs.map(d=>{const o=d.data();return `<div class="row"><div><b>${esc(o.bookTitle)}</b> · ${esc(o.price)} جنيه <span class="pill ${esc(o.status)}">${stLabel[o.status]||esc(o.status)}</span><small>${esc(o.name)} · ${esc(o.phone)} · ${esc(o.email)}</small><small>تحويل: ${esc(o.txId)} · ${o.createdAt?.toDate?o.createdAt.toDate().toLocaleString("ar-EG"):""}</small></div><div><button class="btn green sm" onclick="setStatus('${d.id}','paid')">تم الدفع</button> <button class="btn light sm" onclick="setStatus('${d.id}','delivered')">تم التسليم</button> <button class="btn red sm" onclick="setStatus('${d.id}','rejected')">رفض</button></div></div>`}).join("");
+}
+window.setStatus=async(id,s)=>{await updateDoc(doc(db,"orders",id),{status:s});loadOrders()};
+function listBooks(){
+  const p=$("p-books");
+  p.innerHTML=books.length?books.map(b=>`<div class="row"><div><b>${esc(b.title)}</b> · ${esc(b.price)} جنيه<small>${esc(b.author)}</small></div><div><button class="btn light sm" onclick="editBook('${esc(b.id)}')">تعديل</button> <button class="btn red sm" onclick="delBook('${esc(b.id)}')">حذف</button></div></div>`).join(""):'<div class="empty">لا توجد كتب.</div>';
+}
+window.editBook=id=>{const b=books.find(x=>x.id===id);if(!b)return;$("bId").value=id;$("bTitle").value=b.title;$("bAuthor").value=b.author||"";$("bDesc").value=b.desc||"";$("bPrice").value=b.price;coverData=b.cover||"";$("bCoverPrev").innerHTML=coverData?`<img src="${coverData}" style="height:90px;border-radius:6px">`:"";tab("add")};
+window.delBook=async id=>{if(!confirm("حذف الكتاب؟"))return;await deleteDoc(doc(db,"books",id));await loadBooks();listBooks()};
+window.resetForm=()=>{for(const i of["bId","bTitle","bAuthor","bDesc"])$(i).value="";$("bPrice").value=50;coverData="";$("bCoverPrev").innerHTML="";$("bCover").value=""};
+$("bCover").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{const w=420,h=Math.round(img.height*w/img.width),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);coverData=c.toDataURL("image/jpeg",.8);$("bCoverPrev").innerHTML=`<img src="${coverData}" style="height:90px;border-radius:6px">`};
+  img.src=URL.createObjectURL(f);
+});
+window.saveBook=async()=>{
+  const title=$("bTitle").value.trim(),price=Number($("bPrice").value);
+  if(!title||!(price>=0)){toast("اكتب اسم الكتاب والسعر");return}
+  const data={title,author:$("bAuthor").value.trim(),desc:$("bDesc").value.trim(),price,cover:coverData};
+  const id=$("bId").value;
+  if(id)await setDoc(doc(db,"books",id),data,{merge:true});else await addDoc(collection(db,"books"),{...data,createdAt:serverTimestamp()});
+  resetForm();await loadBooks();toast("تم الحفظ");tab("books");
+};
+window.saveSettings=async()=>{
+  const v=$("sOrange").value.trim();if(!/^\d{11}$/.test(v)){toast("الرقم لازم يكون 11 رقم");return}
+  await setDoc(doc(db,"settings","site"),{orange:v});orange=v;$("orangeStep").textContent=v;toast("تم الحفظ");
+};
+await loadSettings();await loadBooks();
+</script>
+</body>
+</html>

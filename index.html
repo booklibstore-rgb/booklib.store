@@ -655,6 +655,16 @@ window.saveSettings=async()=>{
   const pr=Number($("sPtsRate").value)||0,pv=Number($("sPtsVal").value)||0;
   await setDoc(doc(db,"settings","site"),{orange:v,ptsRate:pr,ptsVal:pv},{merge:true});orange=v;ptsRate=pr;ptsVal=pv;if($("orangeStep"))$("orangeStep").textContent=v;toast("تم الحفظ");
 };
+/* simple daily counters: no cookies, no ids, no personal data. One number per step per day. */
+{const day=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"}).format(new Date());
+const hit=k=>{try{if(isOwner)return;try{if(sessionStorage.getItem("bl_"+k))return;sessionStorage.setItem("bl_"+k,"1")}catch(e){}
+setDoc(doc(db,"stats",day()),{[k]:increment(1)},{merge:true}).catch(()=>{})}catch(e){}};
+const w=(n,f)=>{const o=window[n];if(typeof o!=="function")return;window[n]=function(...a){try{f(...a)}catch(e){}return o.apply(this,a)}};
+w("openSample",()=>hit("sample_open"));
+w("buy",()=>hit(me?"buy_open":"buy_loginwall"));
+w("applyCode",()=>{if($("oCode").value.trim())hit("code_try")});
+{const o=window.submitOrder;if(typeof o==="function")window.submitOrder=async function(...a){const r=await o.apply(this,a);try{if($("buyDone").style.display==="block")hit("order_sent")}catch(e){}return r};}
+setTimeout(()=>hit("visit"),3500);}
 setDark(dark);applyLang();
 await loadSettings();await loadBooks();
 </script>

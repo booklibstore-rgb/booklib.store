@@ -599,6 +599,11 @@ async function loadStats(){
   p.innerHTML=row("إجمالي الطلبات",o.length)+row("بانتظار التأكد",cnt("pending"))+row("مدفوعة",cnt("paid"))+row("تم تسليمها",cnt("delivered"))+row("مرفوضة",cnt("rejected"))+row("إجمالي المبيعات المؤكدة (جنيه)",rev)+row("عدد الكتب",books.length)+row("المشتركون في الإيميلات",ss.size)+row("تقييمات بانتظار المراجعة",rs.docs.filter(d=>d.data().status!=="approved").length)+
    '<h4 style="margin:.8rem 0 .3rem">الأكثر مبيعًا</h4>'+(top.length?top.map(x=>row(esc(x[0]),x[1])).join(""):'<div class="empty">لا مبيعات بعد.</div>')+
    (Object.keys(codes).length?'<h4 style="margin:.8rem 0 .3rem">استخدام أكواد الخصم</h4>'+Object.entries(codes).map(x=>row(esc(x[0]),x[1])).join(""):"");
+  try{const sd=await getDocs(collection(db,"stats")),T={"2026-12-03":{visit:1,sample_open:1,buy_loginwall:1}},F=["visit","sample_open","buy_loginwall","buy_open","code_try","order_sent"],L=["زيارات","فتح عينة","ضغط اشتري (بدون دخول)","فتح الشراء (بعد الدخول)","كتابة كود خصم","طلبات اتبعتت"];
+  const days=sd.docs.map(d=>{const v=d.data(),t=T[d.id]||{};return[d.id,F.map(f=>Math.max(0,(Number(v[f])||0)-(t[f]||0)))]}).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,30);
+  const tot=F.map((f,i)=>days.reduce((a,d)=>a+d[1][i],0));
+  p.innerHTML+='<h4 style="margin:.8rem 0 .3rem">الزيارات (آخر 30 يوم)</h4>'+F.map((f,i)=>row(L[i],tot[i])).join("")+
+  '<h4 style="margin:.8rem 0 .3rem">حسب اليوم</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:center;font-size:.85rem"><tr><th>اليوم</th>'+L.map(x=>"<th>"+x+"</th>").join("")+"</tr>"+days.map(d=>"<tr><td>"+d[0]+"</td>"+d[1].map(n=>"<td>"+n+"</td>").join("")+"</tr>").join("")+"</table></div>"}catch(e){}
 }
 window.openOwner=()=>{$("ownerModal").classList.add("on");$("sOrange").value=orange;$("sPtsRate").value=ptsRate;$("sPtsVal").value=ptsVal;tab("orders")};
 window.tab=n=>{
